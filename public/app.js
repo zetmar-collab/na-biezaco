@@ -89,9 +89,28 @@ $('more').addEventListener('click',()=>{const count=$('articles').children.lengt
 $('theme').addEventListener('click',()=>{theme=document.documentElement.dataset.theme==='dark'?'light':'dark';write('theme',theme);applyTheme();});applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 $('about').addEventListener('click',()=>$('info').showModal());$('closeinfo').addEventListener('click',()=>$('info').close());$('closecopy').addEventListener('click',()=>$('copydialog').close());
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
-$('install').addEventListener('click',async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;}else $('info').showModal();});
-window.addEventListener('appinstalled',()=>{$('install').hidden=true;toast('Aplikacja zainstalowana. Dobrego przeglądania!');});
+function showInstallHelp(message){
+ if(message)$('installstatus').textContent=message;
+ $('installnow').hidden=!installPrompt;
+ if(!$('installhelp').open)$('installhelp').showModal();
+}
+async function installApp(){
+ if(!installPrompt){showInstallHelp();return;}
+ const prompt=installPrompt;installPrompt=null;$('installnow').hidden=true;
+ try{
+  await prompt.prompt();
+  const choice=await prompt.userChoice;
+  if(choice.outcome==='accepted')$('installhelp').close();
+  else showInstallHelp('Okno instalacji zostało zamknięte. Jeśli chcesz spróbować ponownie, użyj menu przeglądarki opisanego poniżej.');
+ }catch{
+  showInstallHelp('Nie udało się otworzyć okna instalacji. Użyj menu Chrome lub Edge według instrukcji poniżej.');
+ }
+}
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;$('installnow').hidden=false;});
+$('install').addEventListener('click',installApp);
+$('installnow').addEventListener('click',installApp);
+$('closeinstall').addEventListener('click',()=>$('installhelp').close());
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('installhelp').close();toast('Aplikacja zainstalowana. Dobrego przeglądania!');});
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
 window.addEventListener('offline',renderStatus);window.addEventListener('online',()=>{renderStatus();load();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderStatus();const times=Object.values(feeds).filter(Boolean).map(f=>Date.parse(f.fetchedAt));if(!times.length||Date.now()-Math.min(...times)>600000)load();}});
