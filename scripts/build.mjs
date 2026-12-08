@@ -1,0 +1,10 @@
+import {mkdir,cp,readdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+await mkdir('dist',{recursive:true});
+await cp('public','dist',{recursive:true});
+const files=await readdir('public');
+const hash=createHash('sha256');
+for(const file of files)hash.update(await readFile('public/'+file));
+const version=hash.digest('hex').slice(0,12);
+await writeFile('dist/sw.js',(await readFile('public/sw.js','utf8')).replace('nb-dev','nb-'+version));
+console.log(`Gotowe: ${files.length} plików, wersja ${version}`);
