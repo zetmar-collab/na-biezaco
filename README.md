@@ -35,3 +35,13 @@ Przeglądarka → funkcja Netlify → stały host `news.google.com`. Bez dowolne
 ## Dane lokalne
 
 `localStorage`: `nb.feeds`, `nb.saved`, `nb.theme`. Pamięć service workera zawiera wyłącznie interfejs. Przegląd i zakładki są osobne na każdym urządzeniu, usuwane przy czyszczeniu danych przeglądarki. Dane nie są synchronizowane. Użytkownik może wyszukiwać prywatne hasła, dlatego aplikacja uprzedza, że zapytania trafiają do Google przez Netlify. Bez skryptów śledzących i zewnętrznych fontów.
+
+## GitHub Pages
+
+Adres: https://zetmar-collab.github.io/na-biezaco/
+
+Workflow `.github/workflows/pages.yml` testuje, buduje i publikuje aplikację po zmianie gałęzi `main`. W ustawieniach Pages źródłem jest GitHub Actions. Interfejs, manifest i service worker działają zarówno w podkatalogu Pages, jak i w głównym katalogu Netlify.
+
+Na GitHub Pages żądania API trafiają do https://na-biezaco-marek.netlify.app. Funkcje Netlify dopuszczają odczyt odpowiedzi z `https://zetmar-collab.github.io`, bez ciasteczek i kont. Netlify nadal musi działać, aby wyszukiwanie i odświeżanie były dostępne.
+
+Dane przeglądarki są osobne dla adresu GitHub Pages i Netlify. Zakładki, ostatni przegląd i motyw nie przenoszą się automatycznie.

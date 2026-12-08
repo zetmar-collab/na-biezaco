@@ -1,3 +1,4 @@
+const API_ORIGIN = location.hostname === 'zetmar-collab.github.io' ? 'https://na-biezaco-marek.netlify.app' : '';
 import {categories,jokes,filterArticles,copyText} from './data.js';
 const $=id=>document.getElementById(id);
 const paths={search:'m21 21-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',globe:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18',cpu:'M7 7h10v10H7zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4',ball:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7l5 4-2 6H9l-2-6 5-4M12 3v4m9 2-4 2m1 8-3-2m-9 2 3-2M3 9l4 2',culture:'M3 3h7v18H3zM14 3h7v18h-7zM6 7h1m-1 4h1m10-4h1m-1 4h1M1 21h22',smile:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 14c2 4 6 4 8 0M8 9h.01M16 9h.01',bookmark:'M6 3h12v18l-6-4-6 4z',refresh:'M20 7a9 9 0 1 0 1 8M20 2v5h-5',download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',arrow:'M7 17 17 7M7 7h10v10',copy:'M9 9h12v12H9zM5 15H3V3h12v2',close:'m6 6 12 12M6 18 18 6',check:'m5 12 4 4L19 6'};
@@ -65,12 +66,12 @@ function cancelSearch(){searchGeneration++;searchController?.abort();searchContr
 function selectCategory(id){cancelSearch();category=id;onlySaved=false;limit=15;render();}
 async function load(){if(loading)return;loading=true;failures=[];render();
  const ids=['world','technology','sport','culture'];
- await Promise.all(ids.map(async id=>{try{const r=await fetch('/.netlify/functions/news?category='+id,{signal:AbortSignal.timeout(20000),cache:'no-cache'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.articles)||!data.fetchedAt)throw Error();feeds[id]=data;}catch{failures.push(id);}}));
+ await Promise.all(ids.map(async id=>{try{const r=await fetch(API_ORIGIN+'/.netlify/functions/news?category='+id,{signal:AbortSignal.timeout(20000),cache:'no-cache'});if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data.articles)||!data.fetchedAt)throw Error();feeds[id]=data;}catch{failures.push(id);}}));
  loading=false;const stored=write('feeds',feeds);render();if(!stored)toast('Przegląd działa, ale nie udało się zapisać go offline.');
 }
 async function searchWeb(){query=$('search').value.trim();limit=15;cancelSearch();if(!query||category==='humor'||onlySaved){render();return;}
  const generation=searchGeneration;searching=true;searchController=new AbortController();render();
- try{const r=await fetch('/.netlify/functions/news?category='+encodeURIComponent(category==='all'?'world':category)+'&q='+encodeURIComponent(query),{signal:AbortSignal.any([searchController.signal,AbortSignal.timeout(20000)])});const data=await r.json();if(!r.ok||!Array.isArray(data.articles))throw Error();if(generation!==searchGeneration)return;remote=data.articles;}
+ try{const r=await fetch(API_ORIGIN+'/.netlify/functions/news?category='+encodeURIComponent(category==='all'?'world':category)+'&q='+encodeURIComponent(query),{signal:AbortSignal.any([searchController.signal,AbortSignal.timeout(20000)])});const data=await r.json();if(!r.ok||!Array.isArray(data.articles))throw Error();if(generation!==searchGeneration)return;remote=data.articles;}
  catch{if(generation===searchGeneration)toast('Nie udało się wyszukać w sieci. Wyświetlam wyniki z pobranego przeglądu.');}
  finally{if(generation===searchGeneration){searching=false;render();}}
 }
@@ -95,5 +96,5 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ins
 window.addEventListener('offline',renderStatus);window.addEventListener('online',()=>{renderStatus();load();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderStatus();const times=Object.values(feeds).filter(Boolean).map(f=>Date.parse(f.fetchedAt));if(!times.length||Date.now()-Math.min(...times)>600000)load();}});
 setInterval(()=>{if(!document.hidden&&navigator.onLine)load();},600000);
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>toast('Tryb offline jest niedostępny w tej przeglądarce.'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>toast('Tryb offline jest niedostępny w tej przeglądarce.'));
 render();load();
