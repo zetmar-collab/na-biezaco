@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 export const TOPICS = {world:'WORLD',technology:'TECHNOLOGY',sport:'SPORTS',culture:'ENTERTAINMENT'};
 export function feedURL(category, query = '') {
