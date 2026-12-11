@@ -4,7 +4,7 @@ import {feedURL,parseFeed,fetchNews} from '../server/news.mjs';
 import handler from '../netlify/functions/news.mjs';
 import {filterArticles,jokes,copyText} from '../public/data.js';
 const now=Date.parse('2026-12-08T12:00:00Z');
-const item=(title,date='Tue, 08 Dec 2026 10:00:00 GMT',link='https://news.google.com/rss/articles/one')=>`<item><title>${title}</title><link>${link}</link><pubDate>${date}</pubDate><source url="https:\/\/example.com">Polskie źródło</source></item>`;
+const item=(title,date='Tue, 08 Dec 2026 10:00:00 GMT',link='https://news.google.com/rss/articles/one')=>`<item><title>${title}</title><link>${link}</link><pubDate>${date}</pubDate><source url="https://example.com">Polskie źródło</source></item>`;
 const feed=items=>`<rss><channel>${items}</channel></rss>`;
 test('RSS: polskie znaki, źródło, kolejność i duplikaty',()=>{
  const result=parseFeed(feed(item('Zażółć &amp; gęślą - Polskie źródło')+item('Duplikat')+item('Nowszy','Tue, 08 Dec 2026 11:00:00 GMT','https://news.google.com/rss/articles/two')),'world',now);
@@ -53,5 +53,5 @@ test('Wyszukiwanie ignoruje wielkość liter i polskie znaki',()=>{
  assert.ok(filterArticles(jokes,'drukarce','humor').length);
 });
 test('Kopiowanie zawiera źródło i link, humor nie udaje wiadomości',()=>{
- const text=copyText({title:'Tytuł',source:'Źródło',url:'https://example.com',publishedAt:new Date(now).toISOString()});assert.match(text,/Tytuł\nŹródło/);assert.match(text,/https://example.com/);assert.match(copyText(jokes[0]),/Humor autorski/);
+ const text=copyText({title:'Tytuł',source:'Źródło',url:'https://example.com',publishedAt:new Date(now).toISOString()});assert.match(text,/Tytuł\nŹródło/);assert.match(text,/https:\/\/example.com/);assert.match(copyText(jokes[0]),/Humor autorski/);
 });
