@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import handler from '../netlify/functions/news.mjs';
+import handler from '../server/api.mjs';
 
 test('GitHub Pages: API errors remain readable across origins', async () => {
   const query = 'news' === 'feed' ? '' : '?category=invalid';
