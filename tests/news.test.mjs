@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {feedURL,parseFeed,fetchNews} from '../server/news.mjs';
-import handler from '../netlify/functions/news.mjs';
+import handler from '../server/api.mjs';
 import {filterArticles,jokes,copyText} from '../public/data.js';
 const now=Date.parse('2026-12-08T12:00:00Z');
 const item=(title,date='Tue, 08 Dec 2026 10:00:00 GMT',link='https://news.google.com/rss/articles/one')=>`<item><title>${title}</title><link>${link}</link><pubDate>${date}</pubDate><source url="https://example.com">Polskie źródło</source></item>`;
