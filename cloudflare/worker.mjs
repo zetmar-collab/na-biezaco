@@ -1,6 +1,7 @@
 import {feedURL,fetchNews} from '../server/news.mjs';
 export default {async fetch(request,env,ctx){
  const url=new URL(request.url);
+ if(url.pathname.startsWith('/.netlify/functions/') || url.pathname.startsWith('/api/')) { if(url.pathname!='/api/health') { const remote=new URL('https://na-biezaco-marek.netlify.app'); remote.pathname=url.pathname.replace('/api/','/.netlify/functions/'); remote.search=url.search; try{return await fetch(remote,{method:request.method,signal:AbortSignal.timeout(20000)});}catch{return Response.json({error:'Źródło danych jest chwilowo niedostępne.'},{status:502});} } }
  if(url.pathname==='/api/health')return Response.json({ok:true,hosting:'cloudflare'});
  if(url.pathname==='/.netlify/functions/news'||url.pathname==='/api/news'){
   if(request.method!=='GET')return Response.json({error:'Dozwolona metoda GET.'},{status:405});
