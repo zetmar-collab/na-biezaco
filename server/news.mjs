@@ -32,7 +32,7 @@ export async function fetchNews(category, query='', fetcher=fetch) {
   let url=feedURL(category,query),response;
   const signal=AbortSignal.timeout(14000);
   for(let redirects=0;redirects<=3;redirects++){
-    response=await fetcher(url,{signal,redirect:'manual',headers:{Accept:'application/rss+xml, application/xml', 'User-Agent':'NaBiezaco/1.0 RSS reader'}});
+    response=await fetcher(url,{signal,redirect:'manual',headers:{Accept:'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8','Accept-Language':'pl-PL,pl;q=0.9','User-Agent':'Mozilla/5.0 (compatible; NaBiezaco/1.0; +https://na-biezaco.zetmar.com.pl)'}});
     if(![301,302,303,307,308].includes(response.status))break;
     await response.body?.cancel();
     const location=response.headers.get('location');if(!location)throw new Error('Nieprawidłowe przekierowanie.');
@@ -40,7 +40,7 @@ export async function fetchNews(category, query='', fetcher=fetch) {
     if(next.origin!=='https://news.google.com'||!next.pathname.startsWith('/rss/')||next.username||next.password||redirects===3)throw new Error('Niedozwolone przekierowanie.');
     url=next;
   }
-  if(!response.ok) throw new Error('Źródło jest chwilowo niedostępne.');
+  if(!response.ok) throw new Error('Źródło jest chwilowo niedostępne (HTTP '+response.status+').');
   const reader=response.body.getReader(), chunks=[]; let size=0;
   try { while(true) { const {done,value}=await reader.read(); if(done)break; size+=value.byteLength; if(size>2000000) throw new Error('Kanał jest zbyt duży.'); chunks.push(value); } }
   finally { await reader.cancel().catch(()=>{}); }
