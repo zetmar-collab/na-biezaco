@@ -1,47 +1,30 @@
-# Na bieżąco
+# Na bieżąco 2.0
 
-Mobilna aplikacja PWA po polsku: świat, technologia, sport, kultura i humor. Działa również na komputerze.
-
-Aplikacja: https://na-biezaco.zetmar.com.pl
-
-## Funkcje
-
-- Nagłówki z kanałów RSS polskich wydawców (RMF24, Polsat News, Antyweb, Spider’s Web, Interia Sport), z datą i źródłem, sortowane od najnowszych.
-- Wyszukiwanie w pobranych wiadomościach podczas pisania; przycisk „Szukaj” przeszukuje kanały wszystkich wydawców z ostatnich 7 dni. Wyniki wyszukiwania sieciowego dotyczą wszystkich tematów. Humor i zapisane treści są przeszukiwane lokalnie.
-- Kopiowanie nagłówka, źródła, daty i linku. Gdy przeglądarka blokuje schowek: okno z zaznaczonym tekstem do ręcznego skopiowania.
-- 24 autorskie żarty, żart dnia i kopiowanie humoru.
-- Zakładki (do 200), jasny i ciemny motyw, instalacja na telefonie.
-- Ostatni przegląd i zakładki offline, bez konta i analityki.
-- Odświeżanie przy otwarciu, przyciskiem, po odzyskaniu połączenia i co 10 minut na widocznym ekranie. Brak działania w tle po zamknięciu aplikacji.
+Polska aplikacja PWA na telefon i komputer. Wersja lokalna korzysta z kanałów RSS. Domena docelowa to https://na-biezaco.zetmar.com.pl, a wersja Pages działa pod https://zetmar-collab.github.io/na-biezaco/. Publikacje są niezależne.
 
 ## Uruchomienie
 
-Node.js 22 lub nowszy. `npm ci`, następnie `npm run dev`. Otwórz `http://127.0.0.1:4175`.
+Użyj Node.js 22.13+ lub 24+ i npm. W katalogu głównym wykonaj `npm ci`, potem `npm run dev`. Otwórz http://127.0.0.1:4175 (port można zmienić przez PORT). Prosty serwer deweloperski obsługuje RSS. Pełny backend z alertami uruchomisz według [instrukcji Cloudflare](cloudflare/README.md).
 
-`npm test` uruchamia testy parsowania RSS, walidacji sieci, wyszukiwania i kopiowania. `npm run build` tworzy `dist`. Aplikację serwuje Cloudflare Worker z katalogu `cloudflare/` (zasoby z `dist`, API w `cloudflare/worker.mjs`); wdrożenie ręczne przez `wrangler`.
+- `npm test` sprawdza model danych, RSS, API i Web Push bez wysyłki.
+- `npm run lint` sprawdza JavaScript. `npm run check` wykonuje kontrolę typów modelu, danych, serwera i API Workera.
+- `npm run build` tworzy dist oraz wersjonuje manifest i pamięć offline.
+- `npm run test:ui` po zbudowaniu uruchamia testy w zainstalowanym Edge. Można wskazać Chrome przez BROWSER=chrome i katalog przez UI_DIR. Test używa osobnego profilu, przykładowych wiadomości oraz symulacji mowy.
+- GitHub Actions publikuje dist na Pages po zmianie main. Najpierw zaktualizuj Worker, aby nowe działy działały również na Pages. Netlify korzysta ze wspólnego API RSS, bez obsługi alertów.
 
-## Instalacja
+## Korzystanie
 
-Otwórz wdrożony adres HTTPS. Android/Chrome: „Zainstaluj” w aplikacji lub menu → Zainstaluj aplikację. iPhone/Safari: Udostępnij → Do ekranu początkowego. Przycisk instalacji pokazuje instrukcje, jeśli system nie udostępnia okna instalacji.
+- „Mój przegląd” pozwala wybrać wydawców, działy, ich kolejność i grupowanie. Ustawienia dotyczą widoku „Dla Ciebie”. Na telefonie listę działów przewija się w bok.
+- Polska, Świat, Technologia, Sport, Kultura, Biznes, Nauka, Zdrowie i Motoryzacja korzystają łącznie z 15 kanałów RMF24, Polsat News, Antyweb, Spider’s Web i Interii. AI wybiera nagłówki technologiczne według słów kluczowych. Lista kanałów jest w server/news.mjs.
+- Wpisywanie filtruje lokalnie. „Szukaj” wysyła zapytanie do serwera i przeszukuje wszystkie dostępne wpisy RSS z ostatnich 7 dni przed wyborem 60 najnowszych dopasowań. Wydawcy mogą udostępniać krótszą historię. Humor, Obserwowane i Zapisane korzystają z lokalnego filtra.
+- „Obserwowane” dopasowuje do 15 tematów do pobranych nagłówków i wydawców. Dział pokazuje do 60 aktualnych wiadomości. Kanały są buforowane przez 5 minut. W razie awarii serwer może zwrócić poprzedni odczyt przez dobę, a urządzenie zachowuje ostatni przegląd. „Stan źródeł” umożliwia ponowienie pobrania działu.
+- Poranek obejmuje okres od 18 poprzedniego dnia do 9 rano, wieczór od 9 do 18 czasu polskiego. Wydanie zawiera najnowszy dostępny artykuł z każdego wybranego działu. Podczas trwania przedziału zestawienie się uzupełnia. Grupowanie porównuje słowa w tytułach różnych wydawców z ostatnich 24 godzin względem danej publikacji. Dopasowania mogą być niedokładne.
+- Otwarcie artykułu oznacza go jako przeczytany. Stan można zmienić ręcznie. „Słuchaj” czyta widoczną listę głosem dostępnym w systemie. Dostawca systemowej syntezy może korzystać z sieci.
+- Pełny tekst otwiera się u wydawcy. Kopiowanie obejmuje nagłówek, źródło, datę i link. Humor zawiera 24 żarty i żart dnia.
+- Instalacja wymaga HTTPS lub localhost. W Chrome i Edge użyj „Zainstaluj”, w Safari na iPhonie wybierz Udostępnij i Do ekranu początkowego. Po pierwszym udanym pobraniu dostępne są interfejs, ostatni przegląd i zakładki offline.
 
-## Źródła i ograniczenia
+## Dane i prywatność
 
-Kategorie: Świat (RMF24, Polsat News), Technologie (Antyweb, Spider’s Web), Sport (RMF24, Interia Sport) i Kultura (RMF24). Wiadomości starsze niż 7 dni są pomijane, maksymalnie 60 na kategorię. Aplikacja łączy kanały i sortuje je według daty. Nie jest to kompletna lista wszystkich publikacji. Nagłówki mogą powielać temat u różnych wydawców.
+Przegląd, zakładki, motyw, preferencje i historia do 1500 linków są lokalne (nb.feeds, nb.saved, nb.theme, nb.preferences, nb.read). Wyczyszczenie danych przeglądarki je usuwa. Domeny mają osobne dane. Kopia JSON zawiera prywatne tematy i historię. Import scala zakładki do limitu 200 oraz historię i zastępuje preferencje oraz motyw po potwierdzeniu. Nie przenosi subskrypcji.
 
-Pełny artykuł otwiera się w nowej karcie na stronie wydawcy. Nie kopiujemy pełnych artykułów i nie obchodzimy płatnych dostępów. Dostępność, język i poprawność nagłówków zależą od źródeł. Humor to stała kolekcja autorska, bez pozorowania aktualnych zdarzeń.
-
-Przeglądarka → Cloudflare Worker → stałe hosty kanałów wydawców (lista w `server/news.mjs`). Bez dowolnego pobierania adresów użytkownika. Limit XML 2 MB, czas 14 s, DTD i ENTITY są odrzucane, tekst renderowany przez `textContent`, linki tylko HTTPS. Odpowiedzi są buforowane do 5 minut. Brak kluczy API.
-
-## Dane lokalne
-
-`localStorage`: `nb.feeds`, `nb.saved`, `nb.theme`. Pamięć service workera zawiera wyłącznie interfejs. Przegląd i zakładki są osobne na każdym urządzeniu, usuwane przy czyszczeniu danych przeglądarki. Dane nie są synchronizowane. Użytkownik może wyszukiwać prywatne hasła, dlatego aplikacja uprzedza, że zapytania trafiają do naszego Workera, który odpytuje kanały wydawców. Bez skryptów śledzących i zewnętrznych fontów.
-
-## GitHub Pages
-
-Adres: https://zetmar-collab.github.io/na-biezaco/
-
-Workflow `.github/workflows/pages.yml` testuje, buduje i publikuje aplikację po zmianie gałęzi `main`. W ustawieniach Pages źródłem jest GitHub Actions. Interfejs, manifest i service worker działają zarówno w podkatalogu Pages, jak i w głównym katalogu domeny na Cloudflare.
-
-Na GitHub Pages żądania API trafiają do https://na-biezaco.zetmar.com.pl. Worker dopuszcza odczyt odpowiedzi z `https://zetmar-collab.github.io`, bez ciasteczek i kont. Worker musi działać, aby wyszukiwanie i odświeżanie były dostępne.
-
-Dane przeglądarki są osobne dla adresu GitHub Pages i domeny Cloudflare. Zakładki, ostatni przegląd i motyw nie przenoszą się automatycznie.
+Zapytanie wyszukiwania trafia do API w adresie URL. Aplikacja nie przekazuje go wydawcom. RSS jest pobierany ze stałej listy hostów przez HTTPS, z limitem 2 MB, czasem 14 sekund i kontrolą przekierowań. Strona odświeża przegląd co 10 minut podczas korzystania. Opcjonalne alerty wymagają zgody i zapisują na serwerze dane subskrypcji, tematy, godziny ciszy oraz czas ostatniego dopasowania. Wyłącz je w aplikacji przed usunięciem jej danych. Bez kont i analityki.

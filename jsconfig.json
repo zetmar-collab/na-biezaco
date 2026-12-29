@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "maxNodeModuleJsDepth": 0,
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "module": "NodeNext",
+    "target": "ES2023",
+    "types": ["node"]
+  },
+  "include": [
+    "public/data.js",
+    "public/model.js",
+    "server/*.mjs",
+    "cloudflare/runtime.d.ts",
+    "cloudflare/push.mjs",
+    "cloudflare/worker.mjs",
+    "netlify/functions/*.mjs"
+  ]
+}

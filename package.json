@@ -1,1 +1,28 @@
-{"name":"na-biezaco","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"node scripts/dev.mjs","build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs"},"dependencies":{"fast-xml-parser":"^5.3.0"}}
+{
+  "name": "na-biezaco",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "lint": "eslint public server netlify scripts tests cloudflare/*.mjs",
+    "check": "tsc -p jsconfig.json",
+    "test:ui": "node tests/ui.mjs"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
+    "fast-xml-parser": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/serviceworker": "^0.0.211",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

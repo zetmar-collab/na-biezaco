@@ -23,5 +23,26 @@
       "pattern": "na-biezaco.zetmar.com.pl",
       "custom_domain": true
     }
-  ]
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "ALERTS",
+      "id": "6d907733cbc144edbd36340c194620d3"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "72148",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "*/15 * * * *"
+    ]
+  }
 }
